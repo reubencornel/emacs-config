@@ -1539,7 +1539,32 @@
          ("C-<return>" . action-key))
   :config
   (global-unset-key (kbd "M-<return>"))
-
+ 
+  (defun reuben/looking-at-pr()
+    ;; depends on a variable (defvar reuben/pr-prefixes in environment)
+    ;; example -buttong pr:<key>:colon-seperated:params:...:..
+    (save-excursion
+      (forward-whitespace -1)
+      (forward-whitespace 1)
+      (when (looking-at "pr:")
+	(let ((start-point (point)))
+	  (forward-whitespace 1)
+	  (forward-whitespace -1)
+	  (let* ((end-point (point))
+		 (sub-str (buffer-substring-no-properties start-point end-point))
+		 (split-sub-str (split-string sub-str ":"))
+		 (url-function (assoc (second split-sub-str) reuben/pr-prefixes)))
+	    (when (not (null url-function))
+	      (list start-point end-point sub-str (apply (cdr url-function) (list split-sub-str)))))))))
+  
+  (defib pr()
+    "PR links"
+    (let ((pr-url (reuben/looking-at-pr)))
+      (when (not (null pr-url))
+	(cl-destructuring-bind (start end sub-str url) pr-url
+	  (ibut:label-set sub-str start end)
+	  (hact 'www-url url)))))
+  
   (defib gus()
     "Gus links"
     (if (looking-at-work-item)
