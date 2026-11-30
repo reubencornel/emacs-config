@@ -73,12 +73,12 @@
 (setq create-lockfiles nil)
 
 ;;;---------- line number configuration --------------
-(add-hook 'prog-mode-hook (lambda ()
-			    (setq display-line-numbers 'relative)))
+
 (add-hook 'prog-mode-hook 'display-line-numbers-mode)
 
 (defun disable-line-numbers()
   (display-line-numbers-mode -1))
+
 (mapcar (lambda(mode)
 	  (add-hook mode 'disable-line-numbers))
 	'(org-mode-hook
