@@ -123,6 +123,38 @@
        (concat "Hidden Mode Line Mode enabled.  "
                "Use M-x hidden-mode-line-mode to make the mode-line appear."))))
 
+;;; ---- Forward word forward-to-word, forward-word
+
+(defvar my/forward-to-word-stop-at-eol nil
+  "When non-nil, stop at the end of the line (after trailing punctuation) before wrapping.")
+
+(defun my/forward-to-word (&optional arg)
+  "Move to the start of the next word on the same line.
+On the last word of a line, stop at the end of that word first.
+When crossing lines, step one line at a time so blank lines are not skipped."
+  (interactive "^p")
+  (let ((arg (or arg 1)))
+    (if (< arg 0)
+        (forward-to-word arg)
+      (dotimes (_ arg)
+        (let* ((eol (line-end-position))
+               (next-start (save-excursion
+                             (forward-to-word 1)
+                             (point)))
+               (word-end (save-excursion
+                           (forward-word 1)
+                           (point))))
+          (cond
+           ((<= next-start eol) (goto-char next-start))
+           ((<= word-end eol)   (goto-char word-end))
+           ((and my/forward-to-word-stop-at-eol (< (point) eol))
+            (goto-char eol))
+           (t
+            (when (zerop (forward-line 1))
+              (back-to-indentation)))))))))
+
+(global-set-key (kbd "M-f") #'my/forward-to-word)
+
 ;;;--------------------
 ;; (setq-default blink-cursor-blinks -1)
 ;; (setq-default blink-cursor-interval .6)
