@@ -955,7 +955,6 @@
 
 (use-package exec-path-from-shell
   :straight t
-  :defer t
   :config
   (exec-path-from-shell-initialize))
 
