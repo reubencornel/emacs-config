@@ -154,8 +154,23 @@ When crossing lines, step one line at a time so blank lines are not skipped."
               (back-to-indentation)))))))))
 
 (global-set-key (kbd "M-f") #'my/forward-to-word)
-
 ;;;--------------------
+
+;;; ----- copy path to kill ring
+
+(defun my/copy-file-path ()
+  "Copy the current buffer's absolute file path to the kill ring and clipboard."
+  (interactive)
+  (let ((filename (if (equal major-mode 'dired-mode)
+                      default-directory
+                    (buffer-file-name))))
+    (when filename
+      (kill-new (file-truename filename))
+      (message "Copied path: %s" filename))))
+
+
+
+
 ;; (setq-default blink-cursor-blinks -1)
 ;; (setq-default blink-cursor-interval .6)
 ;; (setq-default blink-cursor-delay .6)
